@@ -27,9 +27,11 @@ func main() {
 	}
 
 	catalog := models.Catalog{Items: data}
+	catalogMap := make(map[int]models.Item, len(data))
 	for i := range data {
-		catalog.ByID[i+1] = data[i]
+		catalogMap[i+1] = data[i]
 	}
+	catalog.ByID = catalogMap
 
 	mux :=
 
