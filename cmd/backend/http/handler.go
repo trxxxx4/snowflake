@@ -50,14 +50,14 @@ func (h *Handler) search(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "param name is strictly required", http.StatusBadRequest)
 		return
 	}
-	description := strings.TrimSpace(query.Get("description"))
+	description := strings.Trim(strings.TrimSpace(query.Get("description")), ".")
 	if description == "" {
 		http.Error(w, "param description is strictly required", http.StatusBadRequest)
 		return
 	}
 	rt := []models.Item{}
 	for _, v := range h.catalog.Items {
-		if v.Description == description && v.Name == name {
+		if strings.Trim(v.Description, ".") == description && v.Name == name {
 			rt = append(rt, v)
 		}
 	}

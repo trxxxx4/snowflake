@@ -4,14 +4,16 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
+	httpPackage "proxy/cmd/backend/http"
 	"proxy/models"
 )
 
 func main() {
 
-	port := flag.Int("port", 8000, "port of backends running")
+	port := flag.String("port", ":8000", "port of backends running")
 	path := flag.String("path", "data/items.json", "path to the data.json")
 	// Обязательно вызываем Parse() до обращения к переменной
 	flag.Parse()
@@ -21,7 +23,7 @@ func main() {
 		fmt.Println(err)
 	}
 	var data []models.Item
-	err = json.Unmarshal(bData, data)
+	err = json.Unmarshal(bData, &data)
 	if err != nil {
 		fmt.Println(err)
 	}
@@ -33,7 +35,9 @@ func main() {
 	}
 	catalog.ByID = catalogMap
 
-	mux :=
+	mux := httpPackage.NewRouter(&catalog)
 
-		http.ListenAndServe(port)
+	if err = http.ListenAndServe(*port, mux); err != nil {
+		log.Fatalln("listen_and_serve_error ", err)
+	}
 }
