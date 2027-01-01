@@ -4,15 +4,23 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"proxy/internal/balancer"
 )
 
 type Handler struct {
-	reverseProxy *httputil.ReverseProxy
+	pool *balancer.Pool
 }
 
-func NewHandler(target *url.URL) *Handler
+func NewReverseProxy(target *url.URL) *httputil.ReverseProxy {
+	return httputil.NewSingleHostReverseProxy(target)
+}
+func NewHandler(target *url.URL) *Handler {
 
-func (h *Handler) Handle(
+}
+
+func (h *Handler) ServeHTTP(
 	w http.ResponseWriter,
 	r *http.Request,
-)
+) {
+
+}

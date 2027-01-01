@@ -4,6 +4,9 @@ export
 generate:
 	go run ./cmd/generator
 
+proxy-run:
+	go run ./cmd/proxy
+
 runtime: build-backend
 	@./bin/backend -port ":8001" -path="./data/items.json" & P1=$$!; \
 	./bin/backend -port ":8002" -path="./data/items.json" & P2=$$!; \
