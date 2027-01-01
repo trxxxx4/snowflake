@@ -1,21 +1,24 @@
 package proxy
 
 import (
+	"errors"
 	"net/http"
-	"net/http/httputil"
 	"net/url"
 	"proxy/internal/balancer"
 )
 
 type Handler struct {
-	pool *balancer.Pool
+	Pool *balancer.Pool
 }
 
-func NewReverseProxy(target *url.URL) *httputil.ReverseProxy {
-	return httputil.NewSingleHostReverseProxy(target)
-}
-func NewHandler(target *url.URL) *Handler {
-
+func NewHandler(target []*url.URL) (*Handler, error) {
+	if len(target) == 0 {
+		return nil, errors.New("no urls for backends")
+	}
+	pool := balancer.NewPool(target)
+	return &Handler{
+		Pool: pool,
+	}, nil
 }
 
 func (h *Handler) ServeHTTP(

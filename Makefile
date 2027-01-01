@@ -5,7 +5,7 @@ generate:
 	go run ./cmd/generator
 
 proxy-run:
-	go run ./cmd/proxy
+	go run ./cmd/proxy -backendsQty 3
 
 runtime: build-backend
 	@./bin/backend -port ":8001" -path="./data/items.json" & P1=$$!; \

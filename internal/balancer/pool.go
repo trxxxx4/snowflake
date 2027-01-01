@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/http/httputil"
 	"net/url"
-	"proxy/internal/proxy"
 	"sync"
 )
 
@@ -21,11 +20,15 @@ type Pool struct {
 	mu    sync.Mutex
 }
 
+func NewReverseProxy(target *url.URL) *httputil.ReverseProxy {
+	return httputil.NewSingleHostReverseProxy(target)
+}
+
 func NewPool(targets []*url.URL) *Pool {
 	nodes := make([]*Node, 0, len(targets))
 
 	for i := range targets {
-		proxy := proxy.NewReverseProxy(targets[i])
+		proxy := NewReverseProxy(targets[i])
 		node := Node{
 			URL:   targets[i],
 			Proxy: proxy,
@@ -50,7 +53,7 @@ func (p *Pool) Next() (*Node, error) {
 	// 1 2 3 4 5
 	// 1 2 3 5
 
-	for _ = range p.nodes {
+	for range p.nodes {
 		node := p.nodes[p.next]
 		p.next = (p.next + 1) % len(p.nodes)
 
@@ -67,4 +70,14 @@ func (p *Pool) SetAlive(node *Node, alive bool) {
 	defer p.mu.Unlock()
 
 	node.Alive = alive
+}
+
+func (p *Pool) Nodes() []*Node {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	nodes := make([]*Node, len(p.nodes))
+	copy(nodes, p.nodes)
+
+	return nodes
 }
